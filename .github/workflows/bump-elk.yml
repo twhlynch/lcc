@@ -33,11 +33,11 @@ jobs:
           SHA=$(gh api "repos/dxrcy/elk/commits/$TAG" -q '.sha')
           [ -z "$SHA" ] && exit 1
 
-          # get current
-          CURRENT=$(grep -o 'codeberg.org/dxrcy/elk#[^"]+' build.zig.zon | cut -d'#' -f2)
+          # get current version from the zig package hash
+          CURRENT=$(grep -o 'elk-[0-9]\+\.[0-9]\+\.[0-9]\+' build.zig.zon | head -n1 | sed 's/^elk-//')
 
-          # is it different
-          if [ "$SHA" != "$CURRENT" ] && [ "$TAG" != "$CURRENT" ]; then
+          # is it different (strip the leading v)
+          if [ "${TAG#v}" != "$CURRENT" ]; then
             echo "tag=$TAG" >> "$GITHUB_OUTPUT"
             echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           fi
